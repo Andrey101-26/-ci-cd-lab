@@ -1,9 +1,10 @@
 name: Pages
+
 on:
   workflow_run:
     workflows: [Pipeline]
     types: [completed]
-    branches: [main]
+    branches: [master]
 
 permissions:
   contents: read
@@ -14,17 +15,27 @@ jobs:
   deploy:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-      - run: mkdir site && cp index.html site/
-      - uses: actions/upload-pages-artifact@v3
+
+      - name: Upload artifact
+        run: |
+          mkdir site
+          cp index.html site/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
       - name: Deploy to Pages
         id: deployment
         uses: actions/deploy-pages@v4
